@@ -1,7 +1,11 @@
 #include <iostream>
+#include "ApiRequest.hpp"
 
 int main() {
-    std::cout << "Hello World\n";
+    ApiRequest request;
+
+    request.sendRequest("https://api.weather.gov/alerts?active=true&limit=500");
+    std::cout << request.getBuffer();
     return 0;
 }
 
