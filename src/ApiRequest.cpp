@@ -19,6 +19,8 @@ ApiRequest::ApiRequest() {
 
         curl_easy_setopt(this->curl, CURLOPT_WRITEDATA,
                 this);
+
+        curl_easy_setopt(this->curl, CURLOPT_FOLLOWLOCATION,1L);
    }
 
 }

@@ -1,11 +1,18 @@
 #include <iostream>
+#include <vector>
 #include "ApiRequest.hpp"
-
+#include "NwsApi.hpp"
 int main() {
-    ApiRequest request;
+    NwsApi nws;
+    Coordinates coords;
+    coords.latitude = 43.316192683790035;
+    coords.longitude =  -88.30740556449213;
 
-    request.sendRequest("https://api.weather.gov/alerts?active=true&limit=500");
-    std::cout << request.getBuffer();
+    nws.setLocation(coords);
+    nws.getGrid();
+    std::vector<ForecastNode> forecast = nws.getForecast();
+    std::cout<<forecast[0].name;
+
     return 0;
 }
 
