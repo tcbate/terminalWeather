@@ -5,7 +5,8 @@
 #include<string>
 #include "ApiRequest.hpp"
 
-struct Coordinates{
+struct Location{
+    std::string name;
     double latitude;
     double longitude;
 };
@@ -29,7 +30,7 @@ class NwsApi {
          *
          * @param coordinates A struct containing the latitude and longitude
          */
-        void setLocation(Coordinates coordinates);
+        void setLocation(const Location& coordinates);
 
         /**Requests the grid from the NWS API.
          * @return gridStruct 
@@ -42,7 +43,7 @@ class NwsApi {
 
     private:
         ApiRequest curl;
-        Coordinates coordinates;
+        Location coordinates;
         std::string forecastURL;
         std::string hourlyForecastURL;
 };

@@ -6,7 +6,7 @@
 
 using json = nlohmann::json;
 
-void NwsApi::setLocation(Coordinates coordinates){
+void NwsApi::setLocation(const Location& coordinates){
     this->coordinates = coordinates;
 }
 
