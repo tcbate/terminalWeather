@@ -17,7 +17,7 @@ class NCurses{
         NCurses();
         ~NCurses();
         int printText(std::string text, int row, int col);
-        void displayMenu(std::vector<MenuItem> items);
+        void displayMenu(std::vector<MenuItem> items, std::string title);
         void getCursorXY(int& x, int&y);
         void refresh();
         

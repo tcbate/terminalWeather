@@ -23,6 +23,7 @@ class Menu{
     protected:
         std::vector<MenuItem> items;
         NCurses& ncurses;
+        std::string title;
         bool showMenu = true;
     
     public:
@@ -35,6 +36,7 @@ class Menu{
 class LocationMenu : public Menu {
     public:
         LocationMenu(NwsApi& nwsApi, NCurses& ncurses);
+        ~LocationMenu();
         void action(void *payload) override;
         NwsApi& getNwsApi();
 
@@ -45,6 +47,7 @@ class LocationMenu : public Menu {
 class ProductMenu : public Menu {
     public:
         ProductMenu(NwsApi& nwsApi, NCurses& ncurses);
+        ~ProductMenu();
         void action(void *payload) override;
 
     private:
@@ -53,6 +56,7 @@ class ProductMenu : public Menu {
 
 enum class Product {
     Forecast,
+    HourlyForecast,
 };
 
 #endif

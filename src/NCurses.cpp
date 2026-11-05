@@ -53,7 +53,8 @@ int NCurses::printText(std::string text, int row, int col){
             }
             break;
 
-        default :
+        case 'q':
+            delwin(displayPad);
             return 0;
         }
     
@@ -62,11 +63,13 @@ int NCurses::printText(std::string text, int row, int col){
     
     }
 
-void NCurses::displayMenu(std::vector<MenuItem> items){
+void NCurses::displayMenu(std::vector<MenuItem> items, std::string title){
     bool selected = false;
     ::clear();
     std::vector<ITEM*> ncursesItems(items.size() + 1);
     ncursesItems[items.size()] = NULL;
+    int maxRows, maxColumns;
+    getmaxyx(stdscr, maxRows,maxColumns);
 
     int i = 0;
     for(MenuItem& item : items){
@@ -80,9 +83,14 @@ void NCurses::displayMenu(std::vector<MenuItem> items){
         i++;
     }
 
+    WINDOW *menuWindow = derwin(stdscr, maxRows-4, maxColumns, 3, 0);
+
     MENU *menu = new_menu(ncursesItems.data());
+    set_menu_sub(menu, menuWindow);
+    mvprintw(0,0,"%s",title.c_str());
     post_menu(menu);
     ::refresh();
+//    wrefresh(menuWindow);
 
     while(!selected){
     int c = getch();
@@ -110,6 +118,7 @@ void NCurses::displayMenu(std::vector<MenuItem> items){
     }
     unpost_menu(menu);
     free_menu(menu);
+    delwin(menuWindow);
     for(ITEM *item :ncursesItems){
         if (item != nullptr){
             free_item(item);

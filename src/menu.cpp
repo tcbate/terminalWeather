@@ -1,12 +1,17 @@
 //menu.cpp
 //Code which handles menus on the UI
 
+#include <iostream>
 #include <vector>
 #include <string>
+#include <fstream> 
+#include <nlohmann/json.hpp>
 #include "curses.hpp"
 #include "NwsApi.hpp"
 #include "Menu.hpp"
 #include "ForecastDisplay.hpp"
+
+using json = nlohmann::json;
 
 Menu::Menu(NCurses& ncurses) : ncurses(ncurses)
 {
@@ -16,7 +21,7 @@ void LocationMenu::action(void* passedLocation){
     if(!passedLocation){
         showMenu = false;
     } else {
-    ForecastDisplay forecastDisplay(ncurses);
+    ForecastDisplay forecastDisplay(ncurses, nwsApi);
     Location *location = static_cast<Location *>(passedLocation);
     nwsApi.setLocation(*location);
     nwsApi.getGrid();
@@ -27,43 +32,34 @@ void LocationMenu::action(void* passedLocation){
 }    
 
 LocationMenu::LocationMenu(NwsApi& nwsApi, NCurses& ncurses) : Menu(ncurses), nwsApi(nwsApi){
-    //Location 1
-    Location *location1 = new Location;
 
-    location1->name = "Pike Lake State Park";
-    location1->latitude = 43.316192683790035;
-    location1->longitude =  -88.30740556449213;
+    this->title = "Main Menu";
 
-    MenuItem item1;
-    item1.name = "Pike Lake State Park";
-    item1.description = " ";
+    std::ifstream file("locations.json");
+    if(!file){
+        std::cerr<< "File not found, or something";
+    }
 
-    ItemPayload payload1;
-    payload1.parentMenu = this;
-    payload1.data = location1;
+    json locations;
+    file >> locations;
 
-    item1.payload = payload1;
+    for(auto entry : locations){
+        Location *thisLocation = new Location;
+        thisLocation->name = entry["name"].get<std::string>();
+        thisLocation->latitude = entry["latitude"].get<double>();
+        thisLocation->longitude = entry["longitude"].get<double>(); 
 
-    items.push_back(item1);
+        MenuItem item;
+        item.name = thisLocation->name;
+        item.description = entry["description"].get<std::string>();
+        
+        ItemPayload payload;
+        payload.parentMenu = this;
+        payload.data = thisLocation;
 
-    //Location 2
-    Location *location2 = new Location;
-    
-    location2->name = "Bigfoot Beach State Park";
-    location2->latitude = 42.57206035027246;
-    location2->longitude = -88.4257686348783;
-
-    MenuItem item2;
-    item2.name = "Bigfoot Beach State Park";
-    item2.description = " ";
-
-    ItemPayload payload2;
-    payload2.parentMenu = this;
-    payload2.data = location2;
-
-    item2.payload = payload2;
-
-    items.push_back(item2);
+        item.payload = payload;
+        items.push_back(item);
+    }
 
     //quit
     MenuItem quit;
@@ -79,13 +75,20 @@ LocationMenu::LocationMenu(NwsApi& nwsApi, NCurses& ncurses) : Menu(ncurses), nw
     
 } 
 
+LocationMenu::~LocationMenu(){
+    for(MenuItem item : items){
+        delete((Location*)item.payload.data);
+    }
+}
+
 void Menu::display(){
     while(showMenu)
-    ncurses.displayMenu(this->items);
+    ncurses.displayMenu(this->items,this->title);
 }
 
 //ProductMenu
 ProductMenu::ProductMenu(NwsApi& nwsApi, NCurses& ncurses) : Menu(ncurses), nwsApi(nwsApi){
+    this->title = nwsApi.getLocationName();
 
     MenuItem item1;
 
@@ -100,8 +103,24 @@ ProductMenu::ProductMenu(NwsApi& nwsApi, NCurses& ncurses) : Menu(ncurses), nwsA
 
     item1.payload = payload1;
 
+// Hourly Forecast
+ 
+    MenuItem item2; 
+
+    Product *product2 = new Product(Product::HourlyForecast);
+    item2.name = "Hourly Forecast";
+    item2.description = " ";
+
+    ItemPayload payload2;
+    payload2.parentMenu = this;
+    payload2.data = product2;
+    item2.payload = payload2;
+
+    items.push_back(item2);
+
     items.push_back(item1);
 
+//navigation buttons here
     MenuItem itemBack;
     itemBack.name = "Back";
     itemBack.description = " ";
@@ -114,6 +133,12 @@ ProductMenu::ProductMenu(NwsApi& nwsApi, NCurses& ncurses) : Menu(ncurses), nwsA
     items.push_back(itemBack);
 }
 
+ProductMenu::~ProductMenu(){
+    for(MenuItem item: items){
+        delete((Product*)item.payload.data);
+    }
+}
+
 void ProductMenu::action(void *data){
     if(!data){
         showMenu=false;
@@ -121,11 +146,17 @@ void ProductMenu::action(void *data){
     Product *productType = (Product *)data;
     
     switch(*productType) {
-        case Product::Forecast:
+        case Product::Forecast:{
             std::vector<ForecastNode> forecast = nwsApi.getForecast();
-            ForecastDisplay forecastDisplay(ncurses);
+            ForecastDisplay forecastDisplay(ncurses, nwsApi);
             forecastDisplay.displayForecast(forecast);
-            break;
+            break;}
+
+        case Product::HourlyForecast:{
+            std::vector<HourlyForecastNode> forecast = nwsApi.getHourlyForecast();
+            ForecastDisplay forecastDisplay(ncurses,nwsApi);
+            forecastDisplay.displayHourlyForecast(forecast);
+            break;}
     } 
     }
 

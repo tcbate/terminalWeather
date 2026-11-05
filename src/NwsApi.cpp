@@ -1,6 +1,7 @@
 #include <string>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <limits>
 #include "NwsApi.hpp"
 #include "ApiRequest.hpp"
 
@@ -51,3 +52,63 @@ std::vector<ForecastNode> NwsApi::getForecast(){
     
 }
 
+std::vector<HourlyForecastNode> NwsApi::getHourlyForecast(){
+    this->curl.sendRequest(this->hourlyForecastURL);
+    json forecast = json::parse(this->curl.getBuffer());
+
+    std::vector<HourlyForecastNode> hourlyForecast;
+
+    int i = 0;
+    while( i < forecast["properties"]["periods"].size()){
+        
+        auto jsonNode = forecast["properties"]["periods"][i];
+        HourlyForecastNode node;
+        
+        DateTime start;
+        start.parse(jsonNode["startTime"]);
+        node.startTime = start;
+        
+        DateTime end;
+        end.parse(jsonNode["endTime"]);
+        node.endTime = end;
+
+        node.temperature = jsonNode["temperature"].get<int>();
+        node.temperatureUnit = jsonNode["temperatureUnit"].get<std::string>()[0];
+
+        auto probPrecip = jsonNode["probabilityOfPrecipitation"]["value"];
+        if(!probPrecip.is_null()){
+            node.precipitationProb = probPrecip.get<int>();
+        } else {
+            node.precipitationProb = 0;
+        }
+
+        auto relativeHumidity = jsonNode["relativeHumidity"]["value"];
+        if(!relativeHumidity.is_null()){
+            node.humidity = relativeHumidity.get<int>();
+        } else {
+            node.humidity = -1;
+        }
+        
+        auto dewpointValue = jsonNode["dewpoint"]["value"];
+        if(!dewpointValue.is_null()){
+            node.dewpoint = dewpointValue.get<float>();
+        } else {
+            node.dewpoint = std::numeric_limits<float>::quiet_NaN();
+        }
+        //(for now... but this is bad and I need a parser for this)
+        node.dewpointUnit = 'C';
+        node.windSpeed = jsonNode["windSpeed"];
+        node.windDirection = jsonNode["windDirection"];
+        node.shortForecast = jsonNode["shortForecast"];
+
+        hourlyForecast.push_back(node);
+        i++;
+    }
+
+    return hourlyForecast;
+
+}
+
+std::string NwsApi::getLocationName(){
+    return coordinates.name;
+}

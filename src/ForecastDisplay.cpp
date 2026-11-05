@@ -4,12 +4,14 @@
 
 #include<vector>
 #include<string>
+#include<sstream>
+#include<iomanip>
 #include"curses.hpp"
 #include"NwsApi.hpp"
 #include"ForecastDisplay.hpp"
 
-ForecastDisplay::ForecastDisplay(NCurses& ncurses)
-    : display(ncurses)
+ForecastDisplay::ForecastDisplay(NCurses& ncurses, NwsApi& nws)
+    : display(ncurses), nwsApi(nws)
 {
 }
 
@@ -19,7 +21,10 @@ ForecastDisplay::~ForecastDisplay() {
 } 
 
 void ForecastDisplay::displayForecast(std::vector<ForecastNode> forecast){
-    std::string forecastText = "The forecast for : \n\n";
+    std::string forecastText = "The forecast for : ";
+    forecastText += nwsApi.getLocationName();
+    forecastText += " \n\n";
+
     //later can be added the name of the place...
     for(ForecastNode& forecastDay: forecast){
         forecastText+=forecastDay.name;
@@ -30,3 +35,25 @@ void ForecastDisplay::displayForecast(std::vector<ForecastNode> forecast){
     display.printText(forecastText,0,0);
 }
 
+void ForecastDisplay::displayHourlyForecast(std::vector<HourlyForecastNode> forecast){
+    std::ostringstream output;
+    output << "Hourly Forecast for " << nwsApi.getLocationName() << "\n\n";
+
+    for(HourlyForecastNode& node: forecast){
+        output << node.startTime.getYear() << "-" << node.startTime.getMonth();
+        output<< "-" << node.startTime.getDay() << " "<< node.startTime.getHour();
+        output << ":"<<std::setw(2)
+            << std::setfill('0')
+            <<node.startTime.getMinute();
+
+        output << "Temperature:"<<node.temperature << " ";
+        output << "Humidity:"<<node.humidity<<"% ";
+        output << "Precipitation:"<<node.precipitationProb<<"% ";
+        output <<"Wind:"<<node.windDirection << " " <<node.windSpeed;
+
+
+        output << "\n\n";
+    }
+
+    display.printText(output.str(),0,0);
+}

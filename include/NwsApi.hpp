@@ -4,6 +4,7 @@
 #include<vector>
 #include<string>
 #include "ApiRequest.hpp"
+#include "DateTime.hpp"
 
 struct Location{
     std::string name;
@@ -20,6 +21,20 @@ struct ForecastNode{
     std::string windDirection;
     std::string shortForecast;
     std::string longForecast;
+};
+
+struct HourlyForecastNode{
+    DateTime startTime;
+    DateTime endTime;
+    int temperature;
+    char temperatureUnit;
+    int humidity;
+    float dewpoint;
+    char dewpointUnit;
+    int precipitationProb;
+    std::string windSpeed;
+    std::string windDirection;
+    std::string shortForecast;
 };
 
 class NwsApi {
@@ -40,12 +55,21 @@ class NwsApi {
         /**Requests the forecast from the NWS API
          */
         std::vector<ForecastNode> getForecast();
+        
+        /**
+         * Requests the hourly forecast from the NWS API
+         */
+        std::vector<HourlyForecastNode> getHourlyForecast();
+
+        std::string getLocationName();
 
     private:
         ApiRequest curl;
         Location coordinates;
         std::string forecastURL;
         std::string hourlyForecastURL;
+        DateTime parseTimestamp(std::string timestamp);
+
 };
 
 

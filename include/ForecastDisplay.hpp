@@ -11,12 +11,14 @@
 
 class ForecastDisplay {
     public: 
-        ForecastDisplay(NCurses& ncurses);
+        ForecastDisplay(NCurses& ncurses, NwsApi& nws);
         ~ForecastDisplay();
         void displayForecast(std::vector<ForecastNode> forecast);
+        void displayHourlyForecast(std::vector<HourlyForecastNode> forecast);
 
     private:
-        NCurses display;
+        NCurses& display;      
+        NwsApi& nwsApi;
 
 };
 #endif
