@@ -36,6 +36,10 @@ void ForecastDisplay::displayForecast(std::vector<ForecastNode> forecast){
 }
 
 void ForecastDisplay::displayHourlyForecast(std::vector<HourlyForecastNode> forecast){
+    if(forecast.empty()){
+        display.printText("Unable to display Forecast", 2,2);
+    } else {
+
     std::ostringstream output;
     output << "Hourly Forecast for " << nwsApi.getLocationName() << "\n\n";
 
@@ -46,7 +50,7 @@ void ForecastDisplay::displayHourlyForecast(std::vector<HourlyForecastNode> fore
             << std::setfill('0')
             <<node.startTime.getMinute();
 
-        output << "Temperature:"<<node.temperature << " ";
+        output << " Temperature:"<<node.temperature << " ";
         output << "Humidity:"<<node.humidity<<"% ";
         output << "Precipitation:"<<node.precipitationProb<<"% ";
         output <<"Wind:"<<node.windDirection << " " <<node.windSpeed;
@@ -56,4 +60,5 @@ void ForecastDisplay::displayHourlyForecast(std::vector<HourlyForecastNode> fore
     }
 
     display.printText(output.str(),0,0);
+    }
 }

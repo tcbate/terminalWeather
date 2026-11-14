@@ -9,8 +9,9 @@ class ApiRequest{
     public:
         ApiRequest(); //constructor
         ~ApiRequest();//Destructor
-        void sendRequest(std::string url);
+        int sendRequest(std::string url);
         std::string getBuffer();
+        std::string getErrorMessage(int errorCode);
 
     private:
         CURL* curl;

@@ -50,7 +50,7 @@ class NwsApi {
         /**Requests the grid from the NWS API.
          * @return gridStruct 
          */
-        void getGrid();
+        int getGrid();
 
         /**Requests the forecast from the NWS API
          */
@@ -62,6 +62,7 @@ class NwsApi {
         std::vector<HourlyForecastNode> getHourlyForecast();
 
         std::string getLocationName();
+        std::string getErrorMessage(int errorCode);
 
     private:
         ApiRequest curl;

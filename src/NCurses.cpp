@@ -9,9 +9,12 @@
 
 NCurses::NCurses(){
     initscr();
+    start_color();
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
+
+    init_pair(1, COLOR_WHITE, COLOR_RED);
 }
 
 int NCurses::printText(std::string text, int row, int col){
@@ -20,6 +23,10 @@ int NCurses::printText(std::string text, int row, int col){
     getmaxyx(stdscr, maxRows,maxColumns);
     text = formatText(text,maxColumns);
     size_t noLines = getNoLines(text);
+
+    if(noLines < maxRows - 3){
+        noLines = maxColumns - 3;
+    }
 
     //this section works with the pad itself
     WINDOW *displayPad = newpad(noLines+2, maxColumns);
@@ -168,4 +175,18 @@ size_t NCurses::getNoLines(std::string text){
         }
     }
     return noLines;
+}
+
+void NCurses::showError(std::string text){
+    size_t noLines = getNoLines(text);
+    std::string formattedText = formatText(text, COLS-2);
+
+    WINDOW * errorWindow = newwin(noLines, COLS, 1, 0);
+    wbkgd(errorWindow, COLOR_PAIR(1));
+    formattedText.c_str();
+    mvwprintw(errorWindow, 0, 0, "%s", formattedText.c_str());
+
+    wrefresh(errorWindow);
+    wgetch(errorWindow);
+    delwin(errorWindow);
 }

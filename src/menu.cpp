@@ -24,10 +24,14 @@ void LocationMenu::action(void* passedLocation){
     ForecastDisplay forecastDisplay(ncurses, nwsApi);
     Location *location = static_cast<Location *>(passedLocation);
     nwsApi.setLocation(*location);
-    nwsApi.getGrid();
-
-    ProductMenu productMenu(nwsApi, ncurses);
-    productMenu.display();
+    int res = nwsApi.getGrid();
+    if(res != 0){
+        std::string error = nwsApi.getErrorMessage(res);
+        ncurses.showError(error);
+    } else {
+        ProductMenu productMenu(nwsApi, ncurses);
+        productMenu.display();
+    }
     }
 }    
 

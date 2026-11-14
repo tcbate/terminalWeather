@@ -11,21 +11,30 @@ void NwsApi::setLocation(const Location& coordinates){
     this->coordinates = coordinates;
 }
 
-void NwsApi::getGrid() {
+int NwsApi::getGrid() {
     std::string url = "https://api.weather.gov/points/";
     url += std::to_string(coordinates.latitude);
     url += ",";
     url += std::to_string(coordinates.longitude); 
-
-    this->curl.sendRequest(url);
+    int curlRes;
+    curlRes = this->curl.sendRequest(url);
+    if(curlRes != 0) {
+        return curlRes;
+    }
     json grid = json::parse(curl.getBuffer());
 
     this->forecastURL = grid["properties"]["forecast"];
     this->hourlyForecastURL = grid["properties"]["forecastHourly"];
+
+    return 0;
 }
 
 std::vector<ForecastNode> NwsApi::getForecast(){
-    this->curl.sendRequest(this->forecastURL);
+    int res;
+    res = this->curl.sendRequest(this->forecastURL);
+    if(res != 0){
+        return {};
+    }
     json forecast = json::parse(this->curl.getBuffer());
     
     std::vector<ForecastNode> forecastVector;
@@ -53,7 +62,11 @@ std::vector<ForecastNode> NwsApi::getForecast(){
 }
 
 std::vector<HourlyForecastNode> NwsApi::getHourlyForecast(){
-    this->curl.sendRequest(this->hourlyForecastURL);
+    int res;
+    res = this->curl.sendRequest(this->hourlyForecastURL);
+    if(res != 0){
+        return {};
+    }
     json forecast = json::parse(this->curl.getBuffer());
 
     std::vector<HourlyForecastNode> hourlyForecast;
@@ -111,4 +124,8 @@ std::vector<HourlyForecastNode> NwsApi::getHourlyForecast(){
 
 std::string NwsApi::getLocationName(){
     return coordinates.name;
+}
+
+std::string NwsApi::getErrorMessage(int errorCode){
+    return this->curl.getErrorMessage(errorCode);
 }
